@@ -33,11 +33,14 @@ def _notification(message_id: str, created_at: int) -> NarwalNotification:
     )
 
 
-def _update(entity: NarwalNotificationEvent) -> dict[str, object]:
-    """Deliver one coordinator update and return the entity's latest event data."""
-    with patch.object(entity, "async_write_ha_state"):
+def _update(entity: NarwalNotificationEvent) -> tuple[dict[str, object], int]:
+    """Deliver one coordinator update; return event data and events emitted."""
+    with (
+        patch.object(entity, "async_write_ha_state"),
+        patch.object(entity, "_trigger_event", wraps=entity._trigger_event) as trigger,
+    ):
         entity._handle_coordinator_update()
-    return entity.state_attributes
+    return entity.state_attributes, trigger.call_count
 
 
 def test_recovered_cloud_history_is_not_replayed_as_events() -> None:
@@ -50,9 +53,10 @@ def test_recovered_cloud_history_is_not_replayed_as_events() -> None:
     state.notifications_loaded = True
     coordinator.cloud_metadata_available = True
 
-    attributes = _update(entity)
+    attributes, triggers = _update(entity)
 
     assert entity.state is None
+    assert triggers == 0
     assert attributes == {"event_type": None}
 
 
@@ -61,11 +65,7 @@ def test_new_cloud_notification_is_emitted_once_as_an_event() -> None:
     state = NarwalState(notifications_loaded=True)
     coordinator = _coordinator(state, cloud_available=True)
     entity = NarwalNotificationEvent(coordinator)
-
-    state.notifications = [_notification("new-1", 3)]
-    attributes = _update(entity)
-
-    assert attributes == {
+    expected = {
         "event_type": "notification",
         "message_id": "new-1",
         "title": "Robot notification",
@@ -73,19 +73,24 @@ def test_new_cloud_notification_is_emitted_once_as_an_event() -> None:
         "created_at": 3,
         "is_read": False,
     }
-    emitted_state = entity.state
-    assert emitted_state is not None
+
+    state.notifications = [_notification("new-1", 3)]
+    attributes, triggers = _update(entity)
+
+    assert triggers == 1
+    assert attributes == expected
 
     # The same notification is not replayed on the next coordinator refresh.
-    assert _update(entity) == attributes
-    assert entity.state == emitted_state
+    attributes, triggers = _update(entity)
+    assert triggers == 0
+    assert attributes == expected
 
     # Consumable reminders keep their distinct event type for user automations.
     reminder = NarwalNotification(
         message_id="new-2", title="滤网", content="请更换滤网", created_at=4
     )
     state.notifications = [reminder, *state.notifications]
-    attributes = _update(entity)
+    attributes, triggers = _update(entity)
+    assert triggers == 1
     assert attributes["event_type"] == "consumable"
     assert attributes["message_id"] == "new-2"
-    assert entity.state != emitted_state
