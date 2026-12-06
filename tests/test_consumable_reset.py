@@ -244,14 +244,17 @@ def test_reset_request_routes_to_exact_robot_topic_and_protobuf() -> None:
 
     asyncio.run(client.reset_consumable(category="replace", protocol_value=3))
     assert client.send_command.await_args_list == [
-        call("consumable/reset_consumable_info", b"\x0a\x02\x10\x03"),
+        # ResetConsumableInfo.Request{consumableInfo{replace=[3]}}: the enum list
+        # is packed, so the payload is 0a 03 12 01 03, never 0a 02 10 03 (which
+        # a packed decoder reads as replace=[16, 3]).
+        call("consumable/reset_consumable_info", b"\x0a\x03\x12\x01\x03"),
         call("consumable/get_consumable_info"),
     ]
 
     client.send_command.reset_mock()
     asyncio.run(client.reset_consumable(category="maintain", protocol_value=1))
     assert client.send_command.await_args_list[0] == call(
-        "consumable/reset_consumable_info", b"\x0a\x02\x08\x01"
+        "consumable/reset_consumable_info", b"\x0a\x03\x0a\x01\x01"
     )
 
 
@@ -678,13 +681,70 @@ def test_confirmed_reset_keeps_button_disabled_until_its_read_returns() -> None:
         client.send_command = AsyncMock(side_effect=send)  # type: ignore[method-assign]
         press = asyncio.create_task(button.async_press())
         await read_started.wait()
-        assert not button.available
+        # The guard must reject the second press without flipping availability:
+        # a flip is what the activity log shows as a reset of every consumable.
+        assert button.available
         with pytest.raises(HomeAssistantError, match="not currently available"):
             await button.async_press()
+        assert client.send_command.await_count == 2
         release_read.set()
         await press
         assert client.send_command.await_count == 2
         assert not state.consumable_maintain_items
+
+    asyncio.run(run())
+
+
+def test_reset_button_stays_available_while_another_reset_is_in_flight() -> None:
+    """An in-flight reset must refuse a second press without changing availability."""
+
+    state = NarwalState(consumables={"type_101": _item(101, category=1)})
+    state.mqtt_consumables_supported = state.mqtt_consumables_available = True
+    coordinator = _coordinator(state)
+    added: list = []
+    asyncio.run(_setup_buttons(coordinator, added))
+    button = _reset_buttons(added)[0]
+    assert button.available
+
+    state.robot_consumable_reset_in_progress = True
+    assert button.available
+    with pytest.raises(HomeAssistantError, match="not currently available"):
+        asyncio.run(button.async_press())
+    coordinator.client.reset_consumable.assert_not_awaited()
+
+
+def test_consumable_refresh_keeps_authorization_until_it_fails() -> None:
+    """A healthy in-flight refresh must not withdraw the cached authorization."""
+
+    async def run() -> None:
+        client = NarwalCloudClient(
+            Mock(), phone="phone", password="password", device_id="device", product_id="product"
+        )
+        client.cloud_device = CloudDevice("device", "product", "Robot", "1", "serial")
+        state = client.state
+        state.cloud_consumables_available = True
+        seen: list[bool] = []
+
+        async def consumables(**_: object) -> list[ConsumableInfo]:
+            seen.append(state.cloud_consumables_available)
+            return [_item(3)]
+
+        client._api = SimpleNamespace(
+            consumables=consumables,
+            notifications=AsyncMock(return_value=[]),
+            task_records=AsyncMock(return_value=[]),
+            dust_bag_health=AsyncMock(return_value=[]),
+            dust_bag_health_current=AsyncMock(return_value={}),
+        )
+        await client.get_cloud_metadata()
+        # Before the fix the flag was cleared up front, so every consumable
+        # entity flapped to unavailable for the length of each refresh.
+        assert seen == [True]
+        assert state.cloud_consumables_available
+
+        client._api.consumables = AsyncMock(side_effect=NarwalCloudError("unavailable"))
+        await client.get_cloud_metadata()
+        assert not state.cloud_consumables_available
 
     asyncio.run(run())
 

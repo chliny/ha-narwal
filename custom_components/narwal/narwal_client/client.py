@@ -1164,8 +1164,14 @@ class NarwalClient:
         )
         if type(protocol_value) is not int or protocol_value not in allowed:
             raise ValueError("Unknown consumable protocol value")
+        # ResetConsumableInfo.Request.consumableInfo (field 1) is a repeated
+        # ConsumableMaintainItem/ConsumableReplaceItem enum list, which the App
+        # encodes packed. Encoding it as a nested varint field instead makes the
+        # packed decoder read the field tag as an extra enum value.
         field = 1 if category == "maintain" else 2
-        nested = self._encode_varint_field(field, protocol_value)
+        payload = self._encode_bytes_field(
+            1, self._encode_bytes_field(field, self._encode_varint(protocol_value))
+        )
         reset_key = (category, protocol_value)
         if (
             self.state.robot_consumable_reset_in_progress
@@ -1181,7 +1187,7 @@ class NarwalClient:
             try:
                 response = await self.send_command(
                     TOPIC_CMD_RESET_CONSUMABLE_INFO,
-                    self._encode_bytes_field(1, nested),
+                    payload,
                 )
             except NarwalCommandNotSentError:
                 # The command never left the client, so nothing was applied and

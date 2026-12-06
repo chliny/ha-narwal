@@ -350,14 +350,12 @@ class NarwalConsumableResetButton(NarwalEntity, ButtonEntity):
                 and item.reset_supported
                 and item.type_id == self._consumable_type_id
                 and item.type_id in CONSUMABLE_CLOUD_RESET_TYPES
-                and not state.cloud_consumable_reset_in_progress
                 and item.type_id not in state.cloud_consumable_reset_uncertain
                 and cloud_consumables_available
             )
         if (
             not super().available
             or not state.mqtt_consumables_supported
-            or state.robot_consumable_reset_in_progress
             or (self._category, self._protocol_value) in state.robot_consumable_reset_uncertain
         ):
             return False
@@ -395,6 +393,23 @@ class NarwalConsumableResetButton(NarwalEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         if not self.available:
+            raise HomeAssistantError(
+                "Consumable reset is not currently available",
+                translation_domain=DOMAIN,
+                translation_key="consumable_reset_unavailable",
+            )
+        state = self.coordinator.data
+        # A reset already in flight must refuse a second press, but it must not
+        # change this entity's availability: every reset button flipping to
+        # unavailable and back is logged as a phantom reset of every consumable.
+        reset_in_flight = False
+        if state is not None:
+            reset_in_flight = (
+                state.cloud_consumable_reset_in_progress
+                if self._category == "cloud"
+                else state.robot_consumable_reset_in_progress
+            )
+        if reset_in_flight:
             raise HomeAssistantError(
                 "Consumable reset is not currently available",
                 translation_domain=DOMAIN,

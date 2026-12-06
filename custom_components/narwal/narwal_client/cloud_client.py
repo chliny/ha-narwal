@@ -417,11 +417,12 @@ class NarwalCloudClient(NarwalClient):
 
     async def get_cloud_metadata(self, *, task_record_pages: int = 1) -> None:
         """Refresh consumable lifetimes and device notifications."""
-        # Do not use cached consumables to authorize writes during a failed or
-        # interrupted refresh. Keep the values themselves for read-only views.
+        # Only a failed, superseded or interrupted read withdraws the cached
+        # authorization. Clearing it up front would make every consumable entity
+        # flap to unavailable for the duration of a healthy refresh, which the
+        # activity log renders as a reset of every consumable.
         self._cloud_consumables_generation += 1
         consumables_generation = self._cloud_consumables_generation
-        self.state.cloud_consumables_available = False
         device = self.cloud_device
         if device is None:
             raise NarwalConnectionError("Cloud device metadata is unavailable")
@@ -464,6 +465,7 @@ class NarwalCloudClient(NarwalClient):
         errors: list[BaseException] = []
         if isinstance(consumables, BaseException):
             errors.append(consumables)
+            self.state.cloud_consumables_available = False
             _LOGGER.debug(
                 "Narwal consumable refresh failed: %s",
                 consumables,
@@ -474,6 +476,7 @@ class NarwalCloudClient(NarwalClient):
         ):
             self.state.consumables = {item.key: item for item in consumables}
             self.state.cloud_consumables_available = True
+        # A superseded snapshot leaves the flag to whichever read replaced it.
         if isinstance(notifications, BaseException):
             errors.append(notifications)
             _LOGGER.debug(
