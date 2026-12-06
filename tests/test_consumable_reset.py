@@ -160,7 +160,7 @@ def test_j3_robot_errors_use_the_j3_catalog_and_preserve_unlisted_codes() -> Non
     with patch.object(
         client,
         "_decode_protobuf",
-        return_value={"1": [{"1": 0x02310130}, {"1": 0x02310131}]},
+        return_value={"1": [{"1": 0x02310130}, {"1": 0x02100050}, {"1": 0x02310131}]},
     ):
         assert asyncio.run(client._handle_broadcast("status/robot_base_status", b"faults"))
     coordinator = _coordinator(client.state)
@@ -177,6 +177,7 @@ def test_j3_robot_errors_use_the_j3_catalog_and_preserve_unlisted_codes() -> Non
     assert sensor.native_value == "传感器异常，请查看解决方案"
     assert sensor.extra_state_attributes["errors"] == [
         {"code": "0x02310130", "message": "传感器异常，请查看解决方案"},
+        {"code": "0x02100050", "message": "机器人正在出基站，请清除周围障碍物"},
         {"code": "0x02310131", "message": "0x02310131"},
     ]
     hass.config.language = "fr-FR"
@@ -244,9 +245,8 @@ def test_reset_request_routes_to_exact_robot_topic_and_protobuf() -> None:
 
     asyncio.run(client.reset_consumable(category="replace", protocol_value=3))
     assert client.send_command.await_args_list == [
-        # ResetConsumableInfo.Request{consumableInfo{replace=[3]}}: the enum list
-        # is packed, so the payload is 0a 03 12 01 03, never 0a 02 10 03 (which
-        # a packed decoder reads as replace=[16, 3]).
+        # ResetConsumableInfo.Request{consumableInfo{replace=[3]}}: the App
+        # encodes the repeated enum packed, so the payload is 0a 03 12 01 03.
         call("consumable/reset_consumable_info", b"\x0a\x03\x12\x01\x03"),
         call("consumable/get_consumable_info"),
     ]
@@ -648,7 +648,7 @@ def test_mqtt_disconnect_invalidates_reminder_and_ignores_delayed_reply() -> Non
     asyncio.run(run())
 
 
-def test_confirmed_reset_keeps_button_disabled_until_its_read_returns() -> None:
+def test_confirmed_reset_rejects_second_press_until_its_read_returns() -> None:
     """The window between the ACK and the confirming read must not allow a second reset."""
 
     async def run() -> None:

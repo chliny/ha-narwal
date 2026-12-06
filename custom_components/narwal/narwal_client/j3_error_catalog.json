@@ -220,9 +220,9 @@
     "0x02310201": "Aufgabe wurde unerwartet unterbrochen, bitte starten Sie die Aufgabe neu",
     "0x02310203": "Aufgabe wurde unerwartet unterbrochen, bitte starten Sie die Aufgabe neu",
     "0x07000000": "Aufgabe abnorm abgebrochen, bitte starten Sie die Aufgabe neu",
-    "0x2100050": "Der Roboter verlässt die Dockingstation. Bitte räumen Sie die umliegenden Hindernisse aus dem Weg.",
-    "0x2100051": "Der Roboter kann die Dockingstation nicht verlassen. Bitte räumen Sie die umliegenden Hindernisse aus dem Weg.",
-    "0x2100052": "Roboter-Ladefehler. Bitte überprüfen Sie die Stromversorgung der Dockingstation und wischen Sie die Ladekontakte ab."
+    "0x02100050": "Der Roboter verlässt die Dockingstation. Bitte räumen Sie die umliegenden Hindernisse aus dem Weg.",
+    "0x02100051": "Der Roboter kann die Dockingstation nicht verlassen. Bitte räumen Sie die umliegenden Hindernisse aus dem Weg.",
+    "0x02100052": "Roboter-Ladefehler. Bitte überprüfen Sie die Stromversorgung der Dockingstation und wischen Sie die Ladekontakte ab."
   },
   "en-us": {
     "0x01000020": "The base station malfunctions. Please contact customer service.",
@@ -445,9 +445,9 @@
     "0x02310201": "Task abnormally interrupted, please restart the task",
     "0x02310203": "Task abnormally interrupted, please restart the task",
     "0x07000000": "Task abnormally interrupted, please restart the task",
-    "0x2100050": "Exiting the base station. Please clear the obstacles around the robot.",
-    "0x2100051": "The robot can not exit the base station. Please clear the obstacles around the robot.",
-    "0x2100052": "Robot charging error. Please check the base station power supply or wipe the charging contacts"
+    "0x02100050": "Exiting the base station. Please clear the obstacles around the robot.",
+    "0x02100051": "The robot can not exit the base station. Please clear the obstacles around the robot.",
+    "0x02100052": "Robot charging error. Please check the base station power supply or wipe the charging contacts"
   },
   "fr-ca": {
     "0x01000020": "Erreur de la station de base. Veuillez contacter le service client",
@@ -670,9 +670,9 @@
     "0x02310201": "La tâche a été interrompue anormalement, veuillez redémarrer la tâche",
     "0x02310203": "La tâche a été interrompue anormalement, veuillez redémarrer la tâche",
     "0x07000000": "Tâche interrompue anormalement, veuillez redémarrer la tâche",
-    "0x2100050": "Sortie de la station de base. Veuillez dégager les obstacles autour du robot.",
-    "0x2100051": "Le robot ne peut pas sortir de la station de base. Veuillez dégager les obstacles autour du robot.",
-    "0x2100052": "Erreur de charge du robot. Veuillez vérifier l'alimentation de la station de base ou essuyer les contacts de charge."
+    "0x02100050": "Sortie de la station de base. Veuillez dégager les obstacles autour du robot.",
+    "0x02100051": "Le robot ne peut pas sortir de la station de base. Veuillez dégager les obstacles autour du robot.",
+    "0x02100052": "Erreur de charge du robot. Veuillez vérifier l'alimentation de la station de base ou essuyer les contacts de charge."
   },
   "fr-fr": {
     "0x01000020": "Erreur de la station de base. Veuillez contacter le service client",
@@ -895,9 +895,9 @@
     "0x02310201": "La tâche a été interrompue anormalement, veuillez redémarrer la tâche",
     "0x02310203": "La tâche a été interrompue anormalement, veuillez redémarrer la tâche",
     "0x07000000": "La tâche a été interrompue anormalement, veuillez redémarrer la tâche",
-    "0x2100050": "Sortie de la station de base. Veuillez dégager les obstacles autour du robot.",
-    "0x2100051": "Le robot ne peut pas sortir de la station de base. Veuillez dégager les obstacles autour du robot.",
-    "0x2100052": "Erreur de charge du robot. Veuillez vérifier l'alimentation de la station de base ou essuyer les contacts de charge."
+    "0x02100050": "Sortie de la station de base. Veuillez dégager les obstacles autour du robot.",
+    "0x02100051": "Le robot ne peut pas sortir de la station de base. Veuillez dégager les obstacles autour du robot.",
+    "0x02100052": "Erreur de charge du robot. Veuillez vérifier l'alimentation de la station de base ou essuyer les contacts de charge."
   },
   "he-il": {
     "0x01000020": "שגיאת תחנת בסיס. נא לפנות לשירות הלקוחות",
@@ -1120,9 +1120,9 @@
     "0x02310201": "המשימה הופסקה באופן חריג, אנא הפעל מחדש את המשימה",
     "0x02310203": "המשימה הופסקה באופן חריג, אנא הפעל מחדש את המשימה",
     "0x07000000": "המשימה נקטעה באופן לא תקין, יש להפעיל מחדש את המשימה",
-    "0x2100050": "יוצא מתחנת הבסיס. נא לפנות את המכשולים סביב הרובוט.",
-    "0x2100051": "הרובוט לא יכול לצאת מתחנת הבסיס. נא לפנות את המכשולים סביב הרובוט.",
-    "0x2100052": "שגיאת טעינת רובוט. אנא בדוק את אספקת החשמל של תחנת הבסיס או נגב את מגעי הטעינה"
+    "0x02100050": "יוצא מתחנת הבסיס. נא לפנות את המכשולים סביב הרובוט.",
+    "0x02100051": "הרובוט לא יכול לצאת מתחנת הבסיס. נא לפנות את המכשולים סביב הרובוט.",
+    "0x02100052": "שגיאת טעינת רובוט. אנא בדוק את אספקת החשמל של תחנת הבסיס או נגב את מגעי הטעינה"
   },
   "it-it": {
     "0x01000020": "Errore della stazione di base. Contattare il servizio clienti.",
@@ -1345,9 +1345,9 @@
     "0x02310201": "L'operazione è stata interrotta in modo anomalo, riavvia l'operazione",
     "0x02310203": "L'operazione è stata interrotta in modo anomalo, riavvia l'operazione",
     "0x07000000": "L'operazione è stata interrotta in modo anomalo, riavvia l'operazione",
-    "0x2100050": "Uscita dalla stazione di base Rimuovi gli ostacoli dietro il robot.",
-    "0x2100051": "Il robot non è nella stazione di base. Rimuovi gli ostacoli dietro il robot.",
-    "0x2100052": "Errore nel modulo del robot Controllare l'alimentazione o pulire i pad di ricarica."
+    "0x02100050": "Uscita dalla stazione di base Rimuovi gli ostacoli dietro il robot.",
+    "0x02100051": "Il robot non è nella stazione di base. Rimuovi gli ostacoli dietro il robot.",
+    "0x02100052": "Errore nel modulo del robot Controllare l'alimentazione o pulire i pad di ricarica."
   },
   "ja-jp": {
     "0x01000020": "ベースステーションのエラー、カスタマーサービスにお問い合わせください",
@@ -1570,9 +1570,9 @@
     "0x02310201": "タスクが異常中断しました、タスクを再起動してください",
     "0x02310203": "タスクが異常中断しました、タスクを再起動してください",
     "0x07000000": "タスクが異常中断しました、タスクを再起動してください",
-    "0x2100050": "ロボットがベースステーションを出ています、周りの障害物を取り除いてください",
-    "0x2100051": "ロボットがベースステーションから出られませんでした。周りの障害物を取り除いてください",
-    "0x2100052": "ロボットの充電エラー、ベースステーションの電源を確認するか、充電コネクタを拭いてください"
+    "0x02100050": "ロボットがベースステーションを出ています、周りの障害物を取り除いてください",
+    "0x02100051": "ロボットがベースステーションから出られませんでした。周りの障害物を取り除いてください",
+    "0x02100052": "ロボットの充電エラー、ベースステーションの電源を確認するか、充電コネクタを拭いてください"
   },
   "ko-kr": {
     "0x01000020": "베이스 스테이션 이상입니다. 고객센터에 연락하여 처리하시기 바랍니다.",
@@ -1795,9 +1795,9 @@
     "0x02310201": "작업이 비정상적으로 중단되었습니다. 작업을 다시 시작해 주세요",
     "0x02310203": "작업이 비정상적으로 중단되었습니다. 작업을 다시 시작해 주세요",
     "0x07000000": "작업이 비정상적으로 중단되었습니다. 작업을 다시 시작해 주세요",
-    "0x2100050": "로봇청소기가 스테이션을 나가는 중입니다. 주변의 장애물을 제거하여 주십시오.",
-    "0x2100051": "로봇청소기가 스테이션 나가기에 실패했습니다. 주변 장애물을 제거해주십시오.",
-    "0x2100052": "로봇청소기 충전 이상이 있습니다. 스테이션 전원 점검 또는 충전 포트를 닦아 주십시오."
+    "0x02100050": "로봇청소기가 스테이션을 나가는 중입니다. 주변의 장애물을 제거하여 주십시오.",
+    "0x02100051": "로봇청소기가 스테이션 나가기에 실패했습니다. 주변 장애물을 제거해주십시오.",
+    "0x02100052": "로봇청소기 충전 이상이 있습니다. 스테이션 전원 점검 또는 충전 포트를 닦아 주십시오."
   },
   "pl-pl": {
     "0x01000020": "Robot utknął. Proszę przemieścić go w otwarte miejsce i uruchomić ponownie.",
@@ -2020,9 +2020,9 @@
     "0x02310201": "Zadanie zostało przerwane nieprawidłowo, proszę ponownie uruchomić zadanie",
     "0x02310203": "Zadanie zostało przerwane nietypowo, proszę uruchomić zadanie ponownie",
     "0x07000000": "Zadanie zostało przerwane nieprawidłowo, proszę uruchomić zadanie ponownie",
-    "0x2100050": "Opuszczanie stacji bazowej. Proszę usunąć przeszkody wokół robota.",
-    "0x2100051": "Robot nie może opuścić stacji bazowej. Proszę usunąć przeszkody wokół robota.",
-    "0x2100052": "Błąd ładowania robota. Proszę sprawdzić zasilanie stacji bazowej lub przetrzeć styki ładowania."
+    "0x02100050": "Opuszczanie stacji bazowej. Proszę usunąć przeszkody wokół robota.",
+    "0x02100051": "Robot nie może opuścić stacji bazowej. Proszę usunąć przeszkody wokół robota.",
+    "0x02100052": "Błąd ładowania robota. Proszę sprawdzić zasilanie stacji bazowej lub przetrzeć styki ładowania."
   },
   "ru-ru": {
     "0x01000020": "Erreur de la station de base. Veuillez contacter le service client",
@@ -2245,9 +2245,9 @@
     "0x02310201": "Задание прервано, перезапустите задание",
     "0x02310203": "Задание прервано, пожалуйста, перезапустите задание",
     "0x07000000": "Задание прервано, перезапустите задание",
-    "0x2100050": "Sortie de la station de base. Veuillez dégager les obstacles autour du robot.",
-    "0x2100051": "Le robot ne peut pas sortir de la station de base. Veuillez dégager les obstacles autour du robot.",
-    "0x2100052": "Erreur de charge du robot. Veuillez vérifier l'alimentation de la station de base ou essuyer les contacts de charge."
+    "0x02100050": "Sortie de la station de base. Veuillez dégager les obstacles autour du robot.",
+    "0x02100051": "Le robot ne peut pas sortir de la station de base. Veuillez dégager les obstacles autour du robot.",
+    "0x02100052": "Erreur de charge du robot. Veuillez vérifier l'alimentation de la station de base ou essuyer les contacts de charge."
   },
   "tr-tr": {
     "0x01000020": "Ana istasyon hatası. Lütfen müşteri hizmetlerine başvurun",
@@ -2470,9 +2470,9 @@
     "0x02310201": "Görev anormal şekilde kesildi, lütfen görevi yeniden başlatın",
     "0x02310203": "Görev anormal şekilde kesildi, lütfen görevi yeniden başlatın",
     "0x07000000": "Görev anormal şekilde kesildi, lütfen görevi yeniden başlat",
-    "0x2100050": "Ana istasyondan çıkılıyor. Lütfen robotun etrafındaki engelleri kaldırın.",
-    "0x2100051": "Robot ana istasyondan çıkamıyor. Lütfen robotun etrafındaki engelleri kaldırın.",
-    "0x2100052": "Robot şarj hatası. Lütfen ana istasyonun güç kaynağını kontrol edin veya şarj kontaklarını silin"
+    "0x02100050": "Ana istasyondan çıkılıyor. Lütfen robotun etrafındaki engelleri kaldırın.",
+    "0x02100051": "Robot ana istasyondan çıkamıyor. Lütfen robotun etrafındaki engelleri kaldırın.",
+    "0x02100052": "Robot şarj hatası. Lütfen ana istasyonun güç kaynağını kontrol edin veya şarj kontaklarını silin"
   },
   "zh-cn": {
     "0x01000020": "基站异常，请联系客服",
@@ -2695,9 +2695,9 @@
     "0x02310201": "任务异常中断，请重新启动任务",
     "0x02310203": "任务异常中断，请重新启动任务",
     "0x07000000": "任务异常中断，请重新启动任务",
-    "0x2100050": "机器人正在出基站，请清除周围障碍物",
-    "0x2100051": "机器人出基站失败，请清除周围障碍物",
-    "0x2100052": "机器人充电异常，请检查基站电源或擦拭充电接口"
+    "0x02100050": "机器人正在出基站，请清除周围障碍物",
+    "0x02100051": "机器人出基站失败，请清除周围障碍物",
+    "0x02100052": "机器人充电异常，请检查基站电源或擦拭充电接口"
   },
   "zh-tw": {
     "0x01000020": "基站異常，請聯繫客服",
@@ -2885,8 +2885,8 @@
     "0x02310201": "任務異常中斷，請重新啟動任務",
     "0x02310203": "任務異常中斷，請重新啟動任務",
     "0x07000000": "任務異常中斷，請重新啟動任務",
-    "0x2100050": "機器人正在出基站，請清除周圍障礙物",
-    "0x2100051": "機器人出基站失敗，請清除周圍障礙物",
-    "0x2100052": "機器人充電異常，請檢查基站電源或擦拭充電介面"
+    "0x02100050": "機器人正在出基站，請清除周圍障礙物",
+    "0x02100051": "機器人出基站失敗，請清除周圍障礙物",
+    "0x02100052": "機器人充電異常，請檢查基站電源或擦拭充電介面"
   }
 }

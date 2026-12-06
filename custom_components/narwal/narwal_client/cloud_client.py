@@ -417,10 +417,11 @@ class NarwalCloudClient(NarwalClient):
 
     async def get_cloud_metadata(self, *, task_record_pages: int = 1) -> None:
         """Refresh consumable lifetimes and device notifications."""
-        # Only a failed, superseded or interrupted read withdraws the cached
-        # authorization. Clearing it up front would make every consumable entity
-        # flap to unavailable for the duration of a healthy refresh, which the
-        # activity log renders as a reset of every consumable.
+        # Only a failed read withdraws the cached authorization; a superseded
+        # read leaves the flag to whichever read replaced it. Clearing it up
+        # front would make every consumable entity flap to unavailable during a
+        # healthy refresh, which the activity log renders as a reset of every
+        # consumable.
         self._cloud_consumables_generation += 1
         consumables_generation = self._cloud_consumables_generation
         device = self.cloud_device

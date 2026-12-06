@@ -1178,10 +1178,10 @@ class NarwalClient:
         )
         if type(protocol_value) is not int or protocol_value not in allowed:
             raise ValueError("Unknown consumable protocol value")
-        # ResetConsumableInfo.Request.consumableInfo (field 1) is a repeated
-        # ConsumableMaintainItem/ConsumableReplaceItem enum list, which the App
-        # encodes packed. Encoding it as a nested varint field instead makes the
-        # packed decoder read the field tag as an extra enum value.
+        # ResetConsumableInfo.Request.consumableInfo (field 1) is a
+        # ConsumableInfoPayload whose maintain/replace lists are repeated enums;
+        # the App serializes them in packed form. Send the same bytes the App
+        # builds instead of relying on the unpacked wire-form fallback.
         field = 1 if category == "maintain" else 2
         payload = self._encode_bytes_field(
             1, self._encode_bytes_field(field, self._encode_varint(protocol_value))

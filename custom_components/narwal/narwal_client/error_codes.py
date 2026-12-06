@@ -194,6 +194,7 @@ ROBOT_ERROR_MESSAGES: dict[int, str] = {
     0x07000000: "任务异常中断，请重新启动任务",
 }
 
+
 def load_error_catalog(product_key: str | None) -> dict[str, dict[str, str]]:
     """Load the matching bundled catalog; call outside the event loop.
 
@@ -202,7 +203,7 @@ def load_error_catalog(product_key: str | None) -> dict[str, dict[str, str]]:
     catalog_name = {
         "cUlfJN5JYP": "j3_error_catalog.json",  # J3; online app resource v1.4.0
         "EHf6cRNRGT": "j4_error_catalog.json",  # J4; bundled APK resource
-    }.get(product_key)
+    }.get(product_key or "")
     if catalog_name is None:
         return {}
     with Path(__file__).with_name(catalog_name).open(encoding="utf-8") as file:
@@ -224,8 +225,10 @@ def error_message(
     elif locale not in catalog:
         language_code = locale.split("-")[0]
         preferred = f"{language_code}-{language_code}"
-        locale = preferred if preferred in catalog else next(
-            (key for key in catalog if key.split("-")[0] == language_code), "en-us"
+        locale = (
+            preferred
+            if preferred in catalog
+            else next((key for key in catalog if key.split("-")[0] == language_code), "en-us")
         )
     key = f"0x{code:08X}"
     return catalog.get(locale, {}).get(key) or catalog.get("en-us", {}).get(key) or key
