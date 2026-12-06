@@ -150,6 +150,7 @@ class NarwalClient:
         schemas: dict[str, dict[str, type | tuple[type, ...]]] = {
             "status/working_status": {"1": (int, float), "2": (int, float), "3": int, "4": int},
             "status/robot_base_status": {
+                "1": (dict, list),  # An error-only broadcast must update/clear active faults.
                 "2": (int, float),
                 "3": (dict, list),
                 "11": int,

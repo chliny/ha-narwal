@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock, call
+from unittest.mock import AsyncMock, Mock, call, patch
 
 import pytest
 from homeassistant.components.vacuum import VacuumActivity
@@ -40,7 +40,11 @@ from custom_components.narwal.narwal_client.models import (
     ConsumableInfo,
     NarwalState,
 )
-from custom_components.narwal.sensor import NarwalConsumableSensor, NarwalRobotErrorSensor
+from custom_components.narwal.sensor import (
+    NarwalConsumableSensor,
+    NarwalRobotErrorSensor,
+)
+from custom_components.narwal.sensor import async_setup_entry as async_setup_sensor_entry
 from custom_components.narwal.vacuum import NarwalVacuum
 
 
@@ -136,7 +140,7 @@ def test_robot_error_sensor_localizes_and_lists_multiple_active_errors() -> None
     """Users see a readable localized fault and unknown codes stay visible."""
     state = NarwalState()
     state.update_from_base_status({"1": [{"1": 0x02100050}, {"1": 0xDEADBEEF}]})
-    sensor = NarwalRobotErrorSensor(_coordinator(state), load_error_catalog())
+    sensor = NarwalRobotErrorSensor(_coordinator(state), load_error_catalog("EHf6cRNRGT"))
     sensor.hass = SimpleNamespace(config=SimpleNamespace(language="fr"))
 
     assert sensor.native_value is not None
@@ -148,6 +152,46 @@ def test_robot_error_sensor_localizes_and_lists_multiple_active_errors() -> None
     state.update_from_base_status({})
     assert sensor.native_value is None
     assert sensor.extra_state_attributes == {"errors": []}
+
+
+def test_j3_robot_errors_use_the_j3_catalog_and_preserve_unlisted_codes() -> None:
+    """A J3 owner sees J3 fault text, not a J4 description or invented meaning."""
+    client = NarwalClient(device_id="test-device", product_id="cUlfJN5JYP")
+    with patch.object(
+        client,
+        "_decode_protobuf",
+        return_value={"1": [{"1": 0x02310130}, {"1": 0x02310131}]},
+    ):
+        assert asyncio.run(client._handle_broadcast("status/robot_base_status", b"faults"))
+    coordinator = _coordinator(client.state)
+    coordinator.config_entry.data["product_key"] = "cUlfJN5JYP"
+    hass = SimpleNamespace(
+        config=SimpleNamespace(language="zh-CN"),
+        async_add_executor_job=AsyncMock(side_effect=lambda operation, *args: operation(*args)),
+    )
+    added: list = []
+    asyncio.run(async_setup_sensor_entry(hass, _entry(coordinator), added.extend))
+    sensor = next(entity for entity in added if isinstance(entity, NarwalRobotErrorSensor))
+    sensor.hass = hass
+
+    assert sensor.native_value == "传感器异常，请查看解决方案"
+    assert sensor.extra_state_attributes["errors"] == [
+        {"code": "0x02310130", "message": "传感器异常，请查看解决方案"},
+        {"code": "0x02310131", "message": "0x02310131"},
+    ]
+    hass.config.language = "fr-FR"
+    assert sensor.native_value == (
+        "Les capteurs dysfonctionnent. Veuillez consulter la brochure de dépannage."
+    )
+    hass.config.language = "fr-CA"
+    assert sensor.native_value == "Problème de capteur. Veuillez vérifier la solution"
+
+    with patch.object(client, "_decode_protobuf", return_value={"1": [{"1": 0x02310131}]}):
+        assert asyncio.run(client._handle_broadcast("status/robot_base_status", b"fault"))
+    assert sensor.native_value == "0x02310131"
+    assert sensor.extra_state_attributes["errors"] == [
+        {"code": "0x02310131", "message": "0x02310131"}
+    ]
 
 
 def test_start_and_resume_button_follow_paused_task_not_error_or_dock() -> None:

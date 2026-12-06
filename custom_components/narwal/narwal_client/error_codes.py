@@ -1,4 +1,4 @@
-"""Readable robot error-code messages from the Narwal app's J4 catalogs."""
+"""Readable robot error codes from product-specific Narwal app catalogs."""
 
 import json
 from pathlib import Path
@@ -194,10 +194,18 @@ ROBOT_ERROR_MESSAGES: dict[int, str] = {
     0x07000000: "任务异常中断，请重新启动任务",
 }
 
+def load_error_catalog(product_key: str | None) -> dict[str, dict[str, str]]:
+    """Load the matching bundled catalog; call outside the event loop.
 
-def load_error_catalog() -> dict[str, dict[str, str]]:
-    """Load the bundled J4 app messages; call outside the event loop."""
-    with Path(__file__).with_name("j4_error_catalog.json").open(encoding="utf-8") as file:
+    Never apply another model's fault descriptions to an unknown product.
+    """
+    catalog_name = {
+        "cUlfJN5JYP": "j3_error_catalog.json",  # J3; online app resource v1.4.0
+        "EHf6cRNRGT": "j4_error_catalog.json",  # J4; bundled APK resource
+    }.get(product_key)
+    if catalog_name is None:
+        return {}
+    with Path(__file__).with_name(catalog_name).open(encoding="utf-8") as file:
         return cast("dict[str, dict[str, str]]", json.load(file))
 
 
@@ -206,16 +214,18 @@ def error_message(
     language: str | None = None,
     catalog: dict[str, dict[str, str]] | None = None,
 ) -> str:
-    """Return a localized J4 message, falling back to English and then the code."""
+    """Return a localized model-specific message, falling back to English and the code."""
     if catalog is None:
-        return ROBOT_ERROR_MESSAGES.get(code, f"未知机器人故障（0x{code:08X}）")
+        return ROBOT_ERROR_MESSAGES.get(code, f"0x{code:08X}")
 
     locale = (language or "en").lower().replace("_", "-")
     if locale.startswith("zh"):
         locale = "zh-tw" if any(part in locale for part in ("hant", "tw", "hk", "mo")) else "zh-cn"
-    else:
-        locale = next(
-            (key for key in catalog if key.split("-")[0] == locale.split("-")[0]), "en-us"
+    elif locale not in catalog:
+        language_code = locale.split("-")[0]
+        preferred = f"{language_code}-{language_code}"
+        locale = preferred if preferred in catalog else next(
+            (key for key in catalog if key.split("-")[0] == language_code), "en-us"
         )
     key = f"0x{code:08X}"
     return catalog.get(locale, {}).get(key) or catalog.get("en-us", {}).get(key) or key

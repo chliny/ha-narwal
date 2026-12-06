@@ -25,6 +25,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from . import NarwalConfigEntry
+from .const import CONF_PRODUCT_KEY
 from .coordinator import NarwalCoordinator
 from .entity import NarwalEntity
 from .narwal_client import ConsumableInfo, NarwalNotification, NarwalState
@@ -109,7 +110,9 @@ async def async_setup_entry(
 ) -> None:
     """Set up Narwal sensor entities."""
     coordinator = entry.runtime_data
-    error_catalog = await hass.async_add_executor_job(load_error_catalog)
+    error_catalog = await hass.async_add_executor_job(
+        load_error_catalog, coordinator.config_entry.data.get(CONF_PRODUCT_KEY)
+    )
     entities: list[SensorEntity] = [
         NarwalSensor(coordinator, description) for description in SENSOR_DESCRIPTIONS
     ]
