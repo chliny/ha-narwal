@@ -749,6 +749,37 @@ def test_consumable_refresh_keeps_authorization_until_it_fails() -> None:
     asyncio.run(run())
 
 
+def test_robot_consumable_read_keeps_authorization_until_it_fails() -> None:
+    """A healthy in-flight robot read must not withdraw the cached authorization."""
+
+    async def run() -> None:
+        client = NarwalClient(device_id="device", product_id="product")
+        state = client.state
+        state.mqtt_consumables_supported = state.mqtt_consumables_available = True
+        state.consumable_maintain_items = {1}
+        seen: list[bool] = []
+
+        async def send(topic: str, *args: object, **kwargs: object) -> CommandResponse:
+            seen.append(state.mqtt_consumables_available)
+            return CommandResponse(data={"1": {"1": [1]}})
+
+        client.send_command = AsyncMock(side_effect=send)  # type: ignore[method-assign]
+        await client.get_consumable_info()
+        # Before the fix the flag was cleared up front, so every fallback reset
+        # button flapped to unavailable for the length of each read.
+        assert seen == [True]
+        assert state.mqtt_consumables_available
+
+        client.send_command = AsyncMock(  # type: ignore[method-assign]
+            side_effect=NarwalCommandTimeoutError("timeout")
+        )
+        with pytest.raises(NarwalCommandTimeoutError):
+            await client.get_consumable_info()
+        assert not state.mqtt_consumables_available
+
+    asyncio.run(run())
+
+
 def test_reset_that_was_never_published_can_be_retried() -> None:
     """A transport failure before publishing did not reset anything."""
     disconnected = NarwalCloudClient(

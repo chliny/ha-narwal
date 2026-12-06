@@ -1123,9 +1123,19 @@ class NarwalClient:
 
     async def _fetch_consumable_info(self, *, allow_during_reset: bool) -> CommandResponse:
         """Read consumables, committing only if no newer event superseded it."""
-        self.invalidate_robot_consumables()
+        # Supersede reads already in flight without dropping the cached snapshot
+        # first: clearing mqtt_consumables_available up front made every fallback
+        # reset button flap to unavailable for the length of each read.
+        self._robot_consumables_generation += 1
         generation = self._robot_consumables_generation
-        response = await self.send_command(TOPIC_CMD_GET_CONSUMABLE_INFO)
+        try:
+            response = await self.send_command(TOPIC_CMD_GET_CONSUMABLE_INFO)
+        except Exception:
+            # A failed read withdraws the previous all-clear, unless a newer read
+            # or reset already owns the snapshot.
+            if generation == self._robot_consumables_generation:
+                self.state.mqtt_consumables_available = False
+            raise
         payload = response.data.get("1")
         _LOGGER.debug(
             "Consumable info response structure: fields=%s, payload_fields=%s",
@@ -1136,9 +1146,11 @@ class NarwalClient:
                 else None
             ),
         )
+        if generation != self._robot_consumables_generation:
+            # A newer read or reset owns the snapshot; leave the flag to it.
+            return response
         if (
-            generation == self._robot_consumables_generation
-            and (allow_during_reset or not self.state.robot_consumable_reset_in_progress)
+            (allow_during_reset or not self.state.robot_consumable_reset_in_progress)
             and isinstance(payload, dict)
             and all(
                 isinstance(payload.get(field, []), list)
@@ -1151,6 +1163,8 @@ class NarwalClient:
             self.state.consumable_replace_items = set(payload.get("2", []))
             self.state.mqtt_consumables_supported = True
             self.state.mqtt_consumables_available = True
+        else:
+            self.state.mqtt_consumables_available = False
         return response
 
     async def reset_consumable(self, *, category: str, protocol_value: int) -> CommandResponse:
